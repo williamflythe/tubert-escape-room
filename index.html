@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tubert Christmas Gift</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 1em;
+      max-width: 800px;
+      margin: auto;
+      background-color: #fffaf5;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1em;
+      color: #8b5a2b;
+    }
+    .intro {
+      text-align: center;
+      margin-bottom: 2em;
+      padding: 1em;
+      background-color: #fff8e1;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .puzzle-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5em;
+      margin-bottom: 2em;
+    }
+    .puzzle {
+      border: 1px solid #e0d0c1;
+      border-radius: 8px;
+      padding: 1em;
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+    }
+    .puzzle.solved {
+      border-color: #4caf50;
+      background-color: #f1f8e9;
+    }
+    .puzzle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5em;
+      padding-bottom: 0.5em;
+      border-bottom: 1px solid #eee;
+    }
+    .puzzle-title {
+      font-weight: bold;
+      color: #8b5a2b;
+      margin: 0;
+    }
+    .puzzle-status {
+      font-size: 0.8em;
+      padding: 0.3em 0.6em;
+      border-radius: 4px;
+      background-color: #f0f0f0;
+    }
+    .puzzle-status.solved {
+      background-color: #4caf50;
+      color: white;
+    }
+    .puzzle-content {
+      margin-bottom: 1em;
+    }
+    .puzzle-content p {
+      margin: 0 0 0.8em;
+      line-height: 1.5;
+    }
+    .scripture {
+      font-style: italic;
+      color: #6d4c41;
+      margin-top: 0.5em;
+      font-size: 0.9em;
+    }
+    .hint-container {
+      margin: 1em 0;
+    }
+    .hint-button {
+      background-color: #f5f5f5;
+      border: 1px solid #ddd;
+      padding: 0.4em 0.8em;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: background-color 0.2s;
+      margin-right: 0.5em;
+      margin-bottom: 0.5em;
+    }
+    .hint-button:hover {
+      background-color: #e0e0e0;
+    }
+    .hint-button.used {
+      background-color: #e0e0e0;
+      color: #666;
+    }
+    .hint {
+      display: none;
+      margin-top: 0.5em;
+      padding: 0.8em;
+      background-color: #fff8e1;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .hint.visible {
+      display: block;
+    }
+    .input-group {
+      display: flex;
+      margin-top: 1em;
+    }
+    input[type="text"] {
+      flex: 1;
+      font-size: 1em;
+      padding: 0.6em;
+      border: 1px solid #ddd;
+      border-radius: 4px 0 0 4px;
+      box-sizing: border-box;
+    }
+    .submit-button {
+      padding: 0.6em 1em;
+      font-size: 1em;
+      background-color: #8b5a2b;
+      color: white;
+      border: none;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .submit-button:hover {
+      background-color: #6d4c41;
+    }
+    .submit-button:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+    .message {
+      display: none;
+      margin-top: 1em;
+      padding: 0.8em;
+      background-color: #e8f5e9;
+      border-radius: 4px;
+      color: #2e7d32;
+    }
+    .message.visible {
+      display: block;
+    }
+    .final-puzzle {
+      display: none;
+      margin-top: 2em;
+      padding: 1.5em;
+      background-color: #fff8e1;
+      border: 2px solid #ffd54f;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .final-puzzle.visible {
+      display: block;
+    }
+    .stats {
+      text-align: center;
+      margin-top: 2em;
+      padding: 1em;
+      background-color: #f5f5f5;
+      border-radius: 8px;
+    }
+    .hidden {
+      display: none;
+    }
+
+    /* Celebration banner */
+    .celebration-banner {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #4caf50;
+      color: white;
+      padding: 1em 1.5em;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      font-size: 1rem;
+      font-weight: bold;
+      z-index: 9999;
+      text-align: center;
+      animation: slideDown 0.6s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translate(-50%, -100%);
+        opacity: 0;
+      }
+      to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 8px;
+      height: 14px;
+      opacity: 0.9;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9998;
+      animation: confettiFall 3s linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.7;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .puzzle-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Tubert Christmas Gift Escape Room</h1>
+
+  <div id="celebrationBanner" class="celebration-banner hidden">
+    You Escaped! Heavenly Father loves you 💛
+  </div>
+  
+  <div class="intro">
+    <p>All year long, Randy and Chad have been secretly working with the Elf-on-the-Shelf Guild. You may have noticed elves popping up in group rooms, perched on whiteboards, or peeking in on meetings. Rumor has it they've even been playing with BlueStep—making things look like they’re working when they’re actually not—just to see how quickly you catch their tricks.</p>
+    <p>Randy and Chad have been tight-lipped about their involvement, and no one is quite sure what the elves are planning. What we have been able to confirm is this: the elves love puzzles. Today, they’ve quietly turned your time together into a Christmas escape room.</p>
+    <p>Work together to solve each riddle, follow the trail the elves have left, and unlock the final challenge. By the time you reach the end, you’ll discover the gift they’ve been trying to share with you all along.</p>
+    <p>Solve all 9 puzzles to unlock the final challenge.</p>
+  </div>
+
+  <div class="puzzle-container">
+    <!-- Puzzle 1 -->
+    <div id="puzzle1" class="puzzle">
+      <div class="puzzle-header">
+        <h3 class="puzzle-title">Puzzle 1: The Constant Companion</h3>
+        <span id="status1" class="puzzle-status">LOCKED</span>
+      </div>
+      <div class="puzzle-content">
+        <p>I guide when you're lost, I comfort when you cry, I whisper truth softly, I never say goodbye. Sent from above to help you each day— Who am I, sent to show God's way?</p>
+      </div>
+      <div class="hint-container">
+        <button id="hint-btn1-1" class="hint-button" onclick="showHint(1, 1)">Scripture Hint 1</button>
+        <button id="hint-btn1-2" class="hint-button" onclick="showHint(1, 2)">Scripture Hint 2</button>
+        <button id="hint-btn1-3" class="hint-button" onclick="showHint(1, 3)">Additional Hint</button>
+        <div id="hint1-1" class="hint">John 14:26 - "But the Comforter, which is the Holy Ghost, whom the Father will send in my name, he shall teach you all things, and bring all things to your remembrance, whatsoever I have said unto you."</div>
+        <div id="hint1-2" class="hint">Moroni 10:5 - "And by the power of the Holy Ghost ye may know the truth of all things."</div>
+        <div id="hint1-3" class="hint">He testifies of Christ and brings all things to your remembrance.</div>
+      </div>
+      <div class="input-group">
+        <input id="answer1" type="text" placeholder="Your answer">
+        <button class="submit-button" onclick="checkAnswer(1)">Submit</button>
+      </div>
+      <div id="message1" class="message">
+        The Spirit is a daily witness of God's love and presence in our lives.
+      </div>
+    </div>
+
+    <!-- Puzzle 2 -->
+    <div id="puzzle2" class="puzzle">
+      <div class="puzzle-header">
+        <h3 class="puzzle-title">Puzzle 2: The One and Only</h3>
+        <span id="status2" class="puzzle-status">LOCKED</span>
+      </div>
+      <div class="puzzle-content">
+        <p>Many prophets have come and gone, But one was sent, God's only Son. Born to teach and bleed and die, That we might live with Him on high.</p>
+      </div>
+      <div class="hint-container">
+        <button id="hint-btn2-1" class="hint-button" onclick="showHint(2, 1)">Scripture Hint 1</button>
+        <button id="hint-btn2-2" class="hint-button" onclick="showHint(2, 2)">Scripture Hint 2</button>
+        <button id="hint-btn2-3" class="hint-button" onclick="showHint(2, 3)">Additional Hint</button>
+        <div id="hint2-1" class="hint">John 3:16 - "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."</div>
+        <div id="hint2-2" class="hint">2 Nephi 2:6–8 - "Wherefore, redemption cometh in and through the Holy Messiah; for he is full of grace and truth... Wherefore, how great the importance to make these things known unto the inhabitants of the earth..."</div>
+        <div id="hint2-3" class="hint">He is the Savior and Redeemer of the world.</div>
+      </div>
+      <div class="input-group">
+        <input id="answer2" type="text" placeholder="Your answer">
+        <button class="submit-button" onclick="checkAnswer(2)">Submit</button>
+      </div>
+      <div id="message2" class="message">
+        Jesus is the ultimate expression of Heavenly Father's love.
+      </div>
+    </div>
+
+    <!-- Puzzle 3 - Old Testament -->
+    <div id="puzzle3" class="puzzle">
+      <div class="puzzle-header">
+        <h3 class="puzzle-title">Puzzle 3: Love in the Old Testament</h3>
+        <span id="status3" class="puzzle-status">LOCKED</span>
+      </div>
+      <div class="puzzle-content">
+        <p>In ancient days, a prophet wept,<br>
+        Of covenants the Lord still kept.<br>
+        "With love that lasts beyond all fear,<br>
+        I draw thee close and hold thee near."</p>
+      </div>
+      <div class="hint-container">
+        <button id="hint-btn3-1" class="hint-button" onclick="showHint(3, 1)">Scripture Hint</button>
+        <button id="hint-btn3-2" class="hint-button" onclick="showHint(3, 2)">Additional Hint</button>
+        <div id="hint3-1" class="hint">Jeremiah 31:3 - "The LORD hath appeared of old unto me, saying, Yea, I have loved thee with an everlasting love: therefore with lovingkindness have I drawn thee."</div>
+        <div id="hint3-2" class="hint">This type of love lasts forever, without end.</div>
+      </div>
+      <div class="input-group">
+        <input id="answer3" type="text" placeholder="Your answer">
+        <button class="submit-button" onclick="checkAnswer(3)">Submit</button>
+      </div>
+      <div id="message3" class="message">
+        God's love is everlasting like His covenants.
+      </div>
+    </div>
+
+    <!-- Puzzle 4 - New Testament -->
+    <div id="puzzle4" class="puzzle">
+      <div class="puzzle-header">
+        <h3 class="puzzle-title">Puzzle 4: Love in the New Testament</h3>
+        <span id="status4" class="puzzle-status">LOCKED</span>
+      </div>
+      <div class="puzzle-content">
+        <p>One apostle climbed thought's highest hill,<br>
+        And found that love endures there still.<br>
+        Not sword, nor death, nor heights above,<br>
+        Can separate us from His love.</p>
+      </div>
+      <div class="hint-container">
+        <button id="hint-btn4-1" class="hint-button" onclick="showHint(4, 1)">Scripture Hint</button>
+        <button id="hint-btn4-2" class="hint-button" onclick="showHint(4, 2)">Additional Hint</button>
+        <div id="hint4-1" class="hint">Romans 8:39 - "Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord."</div>
+        <div id="hint4-2" class="hint">This type of love cannot be divided or pulled apart from us.</div>
+      </div>
+      <div class="input-group">
+        <input id="answer4" type="text" placeholder="Your answer">
+        <button class="submit-button" onclick="checkAnswer(4)">Submit</button>
+      </div>
+      <div id="message4" class="message">
+        God's love is inseparable from your soul.
+      </div>
+    </div>
+
+    <!-- Puzzle 5 - Book of Mormon -->
+    <div id="puzzle5" class="puzzle">
+      <div class="puzzle-header">
+        <h3 class="puzzle-title">Puzzle 5: Love in the Book of Mormon</h3>
+        <span id="status5" class="puzzle-status">LOCKED</span>
+      </div>
+      <div class="puzzle-content">
+        <p>A child of God, with eyes made wide,<br>
+        Beheld a Tree, its fruit inside.<br>
+        So pure, so sweet, a joy profound,<br>
+        It filled the soul where love was found.</p>
+      </div>
+      <div class="hint-container">
+        <button id="hint-btn5-1" class="hint-button" onclick="showHint(5, 1)">Scripture Hint</button>
+        <button id="hint-btn5-2" class="hint-button" onclick="showHint(5, 2)">Additional Hint</button>
+        <div id="hint5-1" class="hint">1 Nephi 11:21–23 - "And the angel said unto me: Behold the Lamb of God, yea, even the Son of the Eternal Father! Knowest thou the meaning of the tree which thy father saw? And I answered him, saying: Yea, it is the love of God, which sheddeth itself abroad in the hearts of the children of men; wherefore, it is the most desirable above all things. And he spake unto me, saying: Yea, and the most joyous to the soul."</div>
+        <div id="hint5-2" class="hint">This type of love brings great happiness and delight.</div>
+      </div>
+      <div class="input-group">
+        <input id="answer5" type="text" placeholder="Your answer">
+        <button class="submit-button" onclick="checkAnswer(5)">Submit</button>
+      </div>
+      <div id="message5" class="message">
+        God's love is joyous like the sweetest fruit.
+      </div>
+    </div>
+
+    <!-- Puzzle 6 - Doctrine & Covenants -->
+    <div id="puzzle6" class="puzzle">
+      <div class="puzzle-header">
+        <h3 class="puzzle-title">Puzzle 6: Love in the Doctrine & Covenants</h3>
+        <span id="status6" class="puzzle-status">LOCKED</span>
+      </div>
+      <div class="puzzle-content">
+        <p>In spirit realms where prophets see,<br>
+        The faithful lived, both bond and free.<br>
+        Awaiting Christ with sacred trust—<br>
+        A plan that gathers all of us.</p>
+      </div>
+      <div class="hint-container">
+        <button id="hint-btn6-1" class="hint-button" onclick="showHint(6, 1)">Scripture Hint</button>
+        <button id="hint-btn6-2" class="hint-button" onclick="showHint(6, 2)">Additional Hint</button>
+        <div id="hint6-1" class="hint">D&C 138:1–3, 11–12 - "On the third of October, in the year nineteen hundred and eighteen, I sat in my room pondering over the scriptures; And reflecting upon the great atoning sacrifice that was made by the Son of God, for the redemption of the world... I saw the hosts of the dead, both small and great."</div>
+        <div id="hint6-2" class="hint">This type of love embraces and includes everyone.</div>
+      </div>
+      <div class="input-group">
+        <input id="answer6" type="text" placeholder="Your answer">
+        <button class="submit-button" onclick="checkAnswer(6)">Submit</button>
+      </div>
+      <div id="message6" class="message">
+        God's love is inclusive of all His children—even you.
+      </div>
+    </div>
+  </div>
+
+  <div class="puzzle-container">
+    <!-- Puzzle 7 -->
+    <div id="puzzle7" class="puzzle">
+      <div class="puzzle-header">
+        <h3 class="puzzle-title">Puzzle 7: Invisible but Real</h3>
+        <span id="status7" class="puzzle-status">LOCKED</span>
+      </div>
+      <div class="puzzle-content">
+        <p>I can't be touched, I can't be seen, But in your hardest times, I intervene. I soften hearts and strengthen knees, I answer prayers upon the breeze.</p>
+      </div>
+      <div class="hint-container">
+        <button id="hint-btn7-1" class="hint-button" onclick="showHint(7, 1)">Scripture Hint 1</button>
+        <button id="hint-btn7-2" class="hint-button" onclick="showHint(7, 2)">Scripture Hint 2</button>
+        <button id="hint-btn7-3" class="hint-button" onclick="showHint(7, 3)">Additional Hint</button>
+        <div id="hint7-1" class="hint">Mosiah 24:14–15 - "And I will also ease the burdens which are put upon your shoulders, that even you cannot feel them upon your backs... And now it came to pass that the burdens which were laid upon Alma and his brethren were made light; yea, the Lord did strengthen them that they could bear up their burdens with ease, and they did submit cheerfully and with patience to all the will of the Lord."</div>
+        <div id="hint7-2" class="hint">Romans 5:5 - "And hope maketh not ashamed; because the love of God is shed abroad in our hearts by the Holy Ghost which is given unto us."</div>
+        <div id="hint7-3" class="hint">It's what Heavenly Father has for each of His children, even when we can't see it.</div>
+      </div>
+      <div class="input-group">
+        <input id="answer7" type="text" placeholder="Your answer">
+        <button class="submit-button" onclick="checkAnswer(7)">Submit</button>
+      </div>
+      <div id="message7" class="message">
+        His love is felt even when it's not seen.
+      </div>
+    </div>
+
+    <!-- Puzzle 8 -->
+    <div id="puzzle8" class="puzzle">
+      <div class="puzzle-header">
+        <h3 class="puzzle-title">Puzzle 8: The Lost Are Found</h3>
+        <span id="status8" class="puzzle-status">LOCKED</span>
+      </div>
+      <div class="puzzle-content">
+        <p>In Luke 15, three parables are told. What do they all have in common? What do they teach us about how God feels when one of us returns to Him?</p>
+        <div class="scripture">Luke 15 (Lost sheep, coin, and son)</div>
+      </div>
+      <div class="hint-container">
+        <button id="hint-btn8-1" class="hint-button" onclick="showHint(8, 1)">Scripture Hint 1</button>
+        <button id="hint-btn8-2" class="hint-button" onclick="showHint(8, 2)">Scripture Hint 2</button>
+        <button id="hint-btn8-3" class="hint-button" onclick="showHint(8, 3)">Scripture Hint 3</button>
+        <button id="hint-btn8-4" class="hint-button" onclick="showHint(8, 4)">Additional Hint</button>
+        <div id="hint8-1" class="hint">Luke 15:6-7 - "And when he cometh home, he calleth together his friends and neighbours, saying unto them, Rejoice with me; for I have found my sheep which was lost. I say unto you, that likewise joy shall be in heaven over one sinner that repenteth, more than over ninety and nine just persons, which need no repentance."</div>
+        <div id="hint8-2" class="hint">Luke 15:9-10 - “And when she hath found it, she calleth her friends and her neighbours together, saying, Rejoice with me; for I have found the piece which I had lost.Likewise, I say unto you, there is joy in the presence of the angels of God over one sinner that repenteth."</div>
+        <div id="hint8-3" class="hint">Luke 15:22-24, 32 - “But the father said to his servants, Bring forth the best robe, and put it on him...And bring hither the fatted calf, and kill it; and let us eat, and be merry: For this my son was dead, and is alive again; he was lost, and is found. And they began to be merry...“It was meet that we should make merry, and be glad: for this thy brother was dead, and is alive again; and was lost, and is found."</div>
+        <div id="hint8-4" class="hint">When the shepherd finds the lost sheep, when the woman finds the lost coin, and when the father sees his son return—what emotion do they all express?</div>
+      </div>
+      <div class="input-group">
+        <input id="answer8" type="text" placeholder="Your answer">
+        <button class="submit-button" onclick="checkAnswer(8)">Submit</button>
+      </div>
+      <div id="message8" class="message">
+        God's love is not based on where we are—but that we're His.
+      </div>
+    </div>
+
+    <!-- Puzzle 9 -->
+    <div id="puzzle9" class="puzzle">
+      <div class="puzzle-header">
+        <h3 class="puzzle-title">Puzzle 9: The Work and the Wonder</h3>
+        <span id="status9" class="puzzle-status">LOCKED</span>
+      </div>
+      <div class="puzzle-content">
+        <p>I'm not a mountain, star, or flame,<br>
+        Yet Heaven knows me by my name.<br>
+        I walk the earth with mortal frame,<br>
+        Still, God and I are not the same.<br>
+        His joy, His purpose, and His aim—<br>
+        My growth, my soul: His claim to fame.<br>
+        What am I, that He should care?<br>
+        A work of glory, bright and rare.</p>
+      </div>
+      <div class="hint-container">
+        <button id="hint-btn9-1" class="hint-button" onclick="showHint(9, 1)">Scripture Hint 1</button>
+        <button id="hint-btn9-2" class="hint-button" onclick="showHint(9, 2)">Scripture Hint 2</button>
+        <button id="hint-btn9-3" class="hint-button" onclick="showHint(9, 3)">Additional Hint</button>
+        <div id="hint9-1" class="hint">Moses 1:39 - "For behold, this is my work and my glory—to bring to pass the immortality and eternal life of man."</div>
+        <div id="hint9-2" class="hint">Psalm 8:4-5 - "What is man, that thou art mindful of him? and the son of man, that thou visitest him? For thou hast made him a little lower than the angels, and hast crowned him with glory and honour."</div>
+        <div id="hint9-3" class="hint">Look in the mirror. God's work and glory is to bring to pass your immortality and eternal life.</div>
+      </div>
+      <div class="input-group">
+        <input id="answer9" type="text" placeholder="Your answer">
+        <button class="submit-button" onclick="checkAnswer(9)">Submit</button>
+      </div>
+      <div id="message9" class="message">
+        You are not a side note in God's plan. You are the reason for it.
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Puzzle (Hidden until all others are solved) -->
+  <div id="finalPuzzle" class="final-puzzle">
+    <div class="puzzle-header">
+      <h3 class="puzzle-title">Puzzle 10: The Gift Behind It All</h3>
+      <span id="statusFinal" class="puzzle-status">LOCKED</span>
+    </div>
+    <div class="puzzle-content">
+      <p>The elves have watched you all year long—not in secret mischief, but with quiet admiration.</p>
+      <p>They saw you wrestle with BlueStep changes (sometimes three in the same week). They watched you reorganize, shift to a consultation model, adjust calendars, and still show up with compassion for the people you serve.</p>
+      <p>They saw you facilitate groups, back each other up when things were heavy, share ideas, laugh in the in-betweens, and slowly grow from “coworkers” into something more—a team that lifts, steadies, and strengthens one another.</p>
+      <p>Through every pivot, policy, and pilot, the elves noticed one quiet reality running underneath it all. This final puzzle isn’t a code or a number. It’s a sentence Heaven has been trying to tell <em>you</em> the whole time.</p>
+      <p>They left one last prompt:</p>
+      <blockquote>
+        “After everything you've done and everything you've become,<br>
+        finish the truth behind this whole journey:<br><br>
+        <strong>Heavenly Father’s greatest gift is how deeply He ______.</strong>”
+      </blockquote>
+      <p>Type the missing words below.</p>
+    </div>
+
+    <div class="hint-container">
+      <button id="hint-btn-final1" class="hint-button" onclick="showFinalHint(1)">Hint 1</button>
+      <button id="hint-btn-final2" class="hint-button" onclick="showFinalHint(2)">Hint 2</button>
+      <button id="hint-btn-final3" class="hint-button" onclick="showFinalHint(3)">Hint 3</button>
+      <div id="hintFinal1" class="hint">
+        Think about everything you've read, solved, and felt tonight. What has every puzzle been circling around?
+      </div>
+      <div id="hintFinal2" class="hint">
+        This isn’t about how much you do for Him. It’s about how He feels about you, personally.
+      </div>
+      <div id="hintFinal3" class="hint">
+        The missing words are what you might say at the end of the sentence: “Heavenly Father __________.”
+      </div>
+    </div>
+
+    <div class="input-group">
+      <input id="answerFinal" type="text" placeholder="Type the missing words (e.g., 'loves me')">
+      <button class="submit-button" onclick="checkFinalAnswer()">Submit</button>
+    </div>
+    <div id="messageFinal" class="message">
+      Heavenly Father’s love is not abstract—He loves <strong>you</strong>, knows your efforts, and walks with you in the work.
+    </div>
+  </div>
+
+  <div class="stats">
+    <p>Puzzles Solved: <span id="solvedCount">0</span>/10</p>
+    <p>Hints Used: <span id="hintCount">0</span></p>
+  </div>
+
+  <script>
+    // Puzzle answers (case-insensitive)
+    const answers = {
+      1: ["the holy ghost", "holy ghost", "holy spirit", "the holy spirit"],
+      2: ["jesus christ", "jesus", "christ", "the savior", "savior"],
+      3: ["everlasting"],
+      4: ["inseparable"],
+      5: ["joyous"],
+      6: ["inclusive"],
+      7: ["heavenly father's love", "heavenly fathers love", "god's love", "gods love", "father's love", "fathers love"],
+      8: ["rejoices", "rejoice", "joy", "happiness", "happy", "celebrates"],
+      9: ["me", "us", "you", "i", "we", "myself", "yourself", "ourselves", "children of god"],
+      final: ["loves you", "he loves you", "heavenly father loves you", "heavenly father loves me", "loves me", "god loves you", "god loves me"]
+    };
+
+    // Track puzzle state
+    const puzzleState = {
+      solved: [false, false, false, false, false, false, false, false, false], // puzzles 1-9
+      finalSolved: false,
+      hintsUsed: 0,
+      puzzleHints: {},
+      finalHintsUsed: [false, false, false] // for 3 final hints
+    };
+
+    // Show hint function
+    function showHint(puzzleNum, hintNum) {
+      const hintId = `hint${puzzleNum}-${hintNum}`;
+      const buttonId = `hint-btn${puzzleNum}-${hintNum}`;
+      const hintElement = document.getElementById(hintId);
+      const buttonElement = document.getElementById(buttonId);
+      
+      if (!hintElement.classList.contains('visible')) {
+        hintElement.classList.add('visible');
+        buttonElement.classList.add('used');
+        
+        // Initialize puzzle hints tracking if not already done
+        if (!puzzleState.puzzleHints[puzzleNum]) {
+          puzzleState.puzzleHints[puzzleNum] = [];
+        }
+        
+        // Track this hint as used
+        if (!puzzleState.puzzleHints[puzzleNum].includes(hintNum)) {
+          puzzleState.puzzleHints[puzzleNum].push(hintNum);
+          puzzleState.hintsUsed++;
+          updateStats();
+        }
+      }
+    }
+
+    // Show final hint function
+    function showFinalHint(hintNum) {
+      const hintElement = document.getElementById(`hintFinal${hintNum}`);
+      const buttonElement = document.getElementById(`hint-btn-final${hintNum}`);
+      
+      if (!hintElement.classList.contains('visible')) {
+        hintElement.classList.add('visible');
+        buttonElement.classList.add('used');
+        
+        if (!puzzleState.finalHintsUsed[hintNum - 1]) {
+          puzzleState.finalHintsUsed[hintNum - 1] = true;
+          puzzleState.hintsUsed++;
+          updateStats();
+        }
+      }
+    }
+
+    // Check answer function for puzzles 1–9
+    function checkAnswer(puzzleNum) {
+      const userAnswer = document.getElementById(`answer${puzzleNum}`).value.trim().toLowerCase();
+      const correctAnswers = answers[puzzleNum];
+      
+      if (correctAnswers.includes(userAnswer)) {
+        // Mark as solved
+        puzzleState.solved[puzzleNum - 1] = true;
+        
+        // Update UI
+        document.getElementById(`puzzle${puzzleNum}`).classList.add('solved');
+        document.getElementById(`status${puzzleNum}`).textContent = 'UNLOCKED';
+        document.getElementById(`status${puzzleNum}`).classList.add('solved');
+        document.getElementById(`message${puzzleNum}`).classList.add('visible');
+        
+        // Disable input
+        document.getElementById(`answer${puzzleNum}`).disabled = true;
+        document.querySelector(`#puzzle${puzzleNum} .submit-button`).disabled = true;
+        
+        // Update stats
+        updateStats();
+        
+        // Check if all puzzles are solved
+        checkAllPuzzles();
+      } else {
+        alert("That's not quite right. Try again!");
+      }
+    }
+
+    // Check if all main puzzles are solved (1–9); if yes, reveal final puzzle
+    function checkAllPuzzles() {
+      const allSolved = puzzleState.solved.every(status => status);
+      if (allSolved) {
+        document.getElementById('finalPuzzle').classList.add('visible');
+      }
+    }
+
+    // Confetti celebration
+    function launchConfetti() {
+      const colors = ["#ff5252", "#ffb300", "#8bc34a", "#29b6f6", "#ab47bc"];
+      const confettiCount = 120;
+
+      for (let i = 0; i < confettiCount; i++) {
+        const confetto = document.createElement('div');
+        confetto.classList.add('confetti');
+        confetto.style.left = Math.random() * 100 + "vw";
+        confetto.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetto.style.animationDuration = (2 + Math.random() * 2) + "s";
+        confetto.style.transform = `translateY(0) rotate(${Math.random() * 360}deg)`;
+        document.body.appendChild(confetto);
+
+        setTimeout(() => {
+          confetto.remove();
+        }, 4000);
+      }
+    }
+
+    // Check final answer
+    function checkFinalAnswer() {
+      const userAnswer = document.getElementById('answerFinal').value.trim().toLowerCase();
+      
+      if (answers.final.includes(userAnswer)) {
+        // Mark as solved
+        puzzleState.finalSolved = true;
+
+        // Update UI
+        document.getElementById('finalPuzzle').classList.add('solved');
+        document.getElementById('statusFinal').textContent = 'UNLOCKED';
+        document.getElementById('statusFinal').classList.add('solved');
+        document.getElementById('messageFinal').classList.add('visible');
+        
+        // Disable input
+        document.getElementById('answerFinal').disabled = true;
+        document.querySelector('#finalPuzzle .submit-button').disabled = true;
+
+        // Show celebration banner
+        const banner = document.getElementById('celebrationBanner');
+        banner.classList.remove('hidden');
+
+        // Launch confetti
+        launchConfetti();
+
+        // Update stats
+        updateStats();
+
+        // Optional: extra message
+        alert("Beautiful. That’s the truth behind every puzzle: Heavenly Father loves you.");
+      } else {
+        alert("That’s not quite it. Think about what Heavenly Father feels about YOU.");
+      }
+    }
+
+    // Update stats display
+    function updateStats() {
+      const mainSolved = puzzleState.solved.filter(status => status).length;
+      const totalSolved = mainSolved + (puzzleState.finalSolved ? 1 : 0);
+      document.getElementById('solvedCount').textContent = totalSolved;
+      document.getElementById('hintCount').textContent = puzzleState.hintsUsed;
+    }
+
+    // Initialize
+    window.onload = function() {
+      updateStats();
+    };
+  </script>
+</body>
+</html>
